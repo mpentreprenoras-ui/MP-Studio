@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="no">
 <head>
@@ -927,7 +928,7 @@ Generer følgende innhold på NORSK. Svar KUN i dette JSON-formatet, ingen annen
 }`;
 
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch("https://corsproxy.io/?https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": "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", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
       body: JSON.stringify({
@@ -1136,7 +1137,7 @@ Zwróć TYLKO JSON (bez markdown):
 Podaj dla każdego tygodnia różne tematy związane z: bad, kjøkken, stue, nybygg, håndverkstips itd.`;
 
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch("https://corsproxy.io/?https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": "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", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
       body: JSON.stringify({
