@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP Renovering — Content Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111214;
+    --card: #17191c;
+    --border: #2a2d32;
+    --orange: #f4600c;
+    --orange2: #ff8c42;
+    --gold: #c9a84c;
+    --white: #f0ede8;
+    --muted: #6b7280;
+    --success: #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.9);
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: white;
+    clip-path: polygon(0 0, 90% 0, 100% 10%, 100% 100%, 10% 100%, 0 90%);
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+
+  .header-badge {
+    background: rgba(244,96,12,0.15);
+    border: 1px solid rgba(244,96,12,0.3);
+    color: var(--orange2);
+    padding: 6px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    padding: 12px 22px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tab:hover { color: var(--white); }
+  .tab.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+
+  .tab-icon { font-size: 16px; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 2px;
+    padding: 52px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    margin-bottom: 28px;
+  }
+
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(244,96,12,0.06) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--orange);
+    background: rgba(244,96,12,0.04);
+  }
+  .upload-zone:hover::before, .upload-zone.dragover::before { opacity: 1; }
+
+  .upload-icon {
+    font-size: 42px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .upload-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .upload-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .upload-btn {
+    display: inline-block;
+    background: var(--orange);
+    color: white;
+    padding: 11px 28px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, 95% 0, 100% 20%, 100% 100%, 5% 100%, 0 80%);
+  }
+
+  .upload-btn:hover { background: var(--orange2); transform: translateY(-1px); }
+
+  /* IMAGE PREVIEW GRID */
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .preview-item {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+  }
+
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .preview-item:hover img { transform: scale(1.05); }
+
+  .preview-remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--border);
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .preview-remove:hover { background: #dc2626; border-color: #dc2626; }
+
+  /* FORM ELEMENTS */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    border-radius: 2px;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--orange);
+  }
+
+  .form-select option { background: var(--dark); }
+  .form-textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+
+  /* GENERATE BTN */
+  .generate-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--orange);
+    border: none;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, 98% 0, 100% 15%, 100% 100%, 2% 100%, 0 85%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+  }
+  .generate-btn:hover::before { left: 100%; }
+  .generate-btn:hover { background: var(--orange2); transform: translateY(-1px); }
+  .generate-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  /* LOADING */
+  .loading-bar {
+    height: 3px;
+    background: var(--border);
+    margin: 20px 0;
+    overflow: hidden;
+    display: none;
+    border-radius: 2px;
+  }
+
+  .loading-bar.active { display: block; }
+
+  .loading-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange2));
+    animation: loadPulse 1.5s ease-in-out infinite;
+    width: 60%;
+  }
+
+  @keyframes loadPulse {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+
+  /* OUTPUT CARDS */
+  .output-section {
+    margin-top: 32px;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .output-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+
+  .output-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .output-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--orange);
+    padding: 24px;
+    border-radius: 2px;
+    transition: border-color 0.2s;
+  }
+
+  .output-card:hover { border-color: var(--orange); }
+
+  .output-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .output-card-type {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    background: rgba(244,96,12,0.1);
+    border: 1px solid rgba(244,96,12,0.2);
+    color: var(--orange2);
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    border-radius: 2px;
+  }
+  .copy-btn:hover { background: rgba(244,96,12,0.2); }
+  .copy-btn.copied { color: var(--success); border-color: var(--success); background: rgba(34,197,94,0.1); }
+
+  .output-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #c8c4be;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .output-content strong {
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* HASHTAG PILLS */
+  .hashtag-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .hashtag-pill {
+    background: rgba(244,96,12,0.1);
+    border: 1px solid rgba(244,96,12,0.2);
+    color: var(--orange2);
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .hashtag-pill:hover { background: rgba(244,96,12,0.25); }
+
+  /* SCRIPT STEPS */
+  .script-steps { counter-reset: step; }
+  .script-step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .script-step:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    background: var(--orange);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(15% 0%, 85% 0%, 100% 15%, 100% 85%, 85% 100%, 15% 100%, 0% 85%, 0% 15%);
+  }
+
+  .step-content { flex: 1; }
+  .step-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--orange); font-weight: 600; margin-bottom: 4px; }
+  .step-text { font-size: 13px; line-height: 1.6; color: #c8c4be; }
+
+  /* DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 32px 0 24px;
+  }
+  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .section-divider-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--muted);
+  }
+
+  /* TIPS PANEL */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .tip-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 2px;
+  }
+
+  .tip-card-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .tip-card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  .tip-card-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* CALENDAR PANEL */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .cal-day-header {
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 0;
+  }
+
+  .cal-day {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 12px 8px;
+    min-height: 80px;
+    border-radius: 2px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .cal-day:hover { border-color: var(--orange); }
+  .cal-day.has-post { border-left: 2px solid var(--orange); }
+  .cal-day.weekend { opacity: 0.5; }
+
+  .cal-day-num {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .cal-post-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    margin-bottom: 3px;
+    display: block;
+  }
+  .cal-post-badge.reel { background: rgba(244,96,12,0.2); color: var(--orange2); }
+  .cal-post-badge.carousel { background: rgba(201,168,76,0.2); color: var(--gold); }
+  .cal-post-badge.post { background: rgba(34,197,94,0.15); color: var(--success); }
+  .cal-post-badge.story { background: rgba(139,92,246,0.2); color: #a78bfa; }
+
+  /* INFO ROW */
+  .info-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .info-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    border-radius: 2px;
+  }
+
+  .info-chip-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 32px;
+    color: var(--muted);
+  }
+
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; display: block; opacity: 0.5; }
+  .empty-state-text { font-size: 15px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    header { padding: 16px 20px; }
+    .container { padding: 24px 16px 60px; }
+    .form-row { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; }
+    .tab { white-space: nowrap; }
+    .calendar-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">MP</div>
+    <div>
+      <div class="logo-text">MP RENOVERING</div>
+      <div class="logo-sub">Content Studio AI</div>
+    </div>
+  </div>
+  <div class="header-badge">⚡ AI Powered</div>
+</header>
+
+<div class="container">
+
+  <div class="info-row">
+    <div class="info-chip"><span class="info-chip-dot"></span>Rolki / Reels</div>
+    <div class="info-chip"><span class="info-chip-dot"></span>Karuzele Przed/Po</div>
+    <div class="info-chip"><span class="info-chip-dot"></span>Posty + Caption</div>
+    <div class="info-chip"><span class="info-chip-dot"></span>Stories</div>
+    <div class="info-chip"><span class="info-chip-dot"></span>Norweskie hashtagi</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('generator')">
+      <span class="tab-icon">⚡</span> Generator treści
+    </button>
+    <button class="tab" onclick="switchTab('calendar')">
+      <span class="tab-icon">📅</span> Kalendarz
+    </button>
+    <button class="tab" onclick="switchTab('tips')">
+      <span class="tab-icon">🎯</span> Strategie & Tips
+    </button>
+  </div>
+
+  <!-- GENERATOR PANEL -->
+  <div id="panel-generator" class="panel active">
+
+    <!-- UPLOAD -->
+    <div class="upload-zone" id="uploadZone"
+      ondragover="handleDragOver(event)"
+      ondragleave="handleDragLeave(event)"
+      ondrop="handleDrop(event)">
+      <span class="upload-icon">📸</span>
+      <div class="upload-title">Dodaj zdjęcia z projektu</div>
+      <div class="upload-sub">Kliknij przycisk poniżej — otworzy się galeria</div>
+      <label for="fileInput" class="upload-btn" style="display:inline-block; cursor:pointer;">
+        📂 Wybierz zdjęcia z galerii
+      </label>
+    </div>
+    <input type="file" id="fileInput" multiple accept="image/*" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="handleFiles(event)">
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <!-- FORM -->
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Typ projektu</label>
+        <select class="form-select" id="projectType">
+          <option value="bad">🚿 Baderomsrenovering (łazienka)</option>
+          <option value="kjokken">🍳 Kjøkken (kuchnia)</option>
+          <option value="stue">🛋️ Stue / Oppholdsrom (salon)</option>
+          <option value="gulv">🪵 Gulvlegging (podłogi)</option>
+          <option value="maling">🖌️ Maling / Sparkling (malowanie)</option>
+          <option value="nybygg">🏗️ Nybygg (budowa domu)</option>
+          <option value="utvendig">🏠 Utvendig renovering (elewacja)</option>
+          <option value="total">🔨 Totalrenovering (remont generalny)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Format treści</label>
+        <select class="form-select" id="contentFormat">
+          <option value="reel">🎬 Rolka (Reel) — skrypt + hook</option>
+          <option value="carousel">🖼️ Karuzela Før/Etter</option>
+          <option value="post">📷 Post ze zdjęciem</option>
+          <option value="story">📱 Stories sekwencja</option>
+          <option value="all">✨ Wszystko naraz</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Lokalizacja projektu</label>
+        <input class="form-input" id="location" placeholder="Oslo, Bergen, Stavanger..." type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Czas realizacji</label>
+        <input class="form-input" id="duration" placeholder="np. 3 uker, 5 dager..." type="text">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Opis projektu (opcjonalnie)</label>
+      <textarea class="form-textarea" id="projectDesc" placeholder="Np. Totalrenovering av bad, nytt flislegging, ny dusj og badekar, ny belysning. Kunde ønsket moderne skandinavisk stil..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Ton komunikacji</label>
+        <select class="form-select" id="tone">
+          <option value="profesjonell">Profesjonell & Tillitsfull</option>
+          <option value="engasjert">Engasjert & Energisk</option>
+          <option value="stolt">Stolt håndverker</option>
+          <option value="educational">Edukacyjny / Tips</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Wezwanie do akcji (CTA)</label>
+        <select class="form-select" id="cta">
+          <option value="kontakt">Ta kontakt for gratis befaring</option>
+          <option value="tilbud">Be om tilbud i dag</option>
+          <option value="link">Link i bio</option>
+          <option value="dm">Send oss en DM</option>
+          <option value="telefon">Ring oss nå</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateContent()">
+      ⚡ GENERER INNHOLD MED AI
+    </button>
+
+    <div class="loading-bar" id="loadingBar">
+      <div class="loading-fill"></div>
+    </div>
+
+    <div id="outputSection" class="output-section" style="display:none">
+      <div class="section-divider">
+        <div class="section-divider-line"></div>
+        <div class="section-divider-text">Wygenerowane treści</div>
+        <div class="section-divider-line"></div>
+      </div>
+      <div class="output-grid" id="outputGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- CALENDAR PANEL -->
+  <div id="panel-calendar" class="panel">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+      <div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px;">Plan publikacji</div>
+        <div style="font-size:13px; color:var(--muted); margin-top:4px;">3-4 posty tygodniowo — optymalny rytm dla algorytmu</div>
+      </div>
+      <button class="generate-btn" onclick="generateCalendar()" style="width:auto; padding:12px 24px; font-size:16px; clip-path:none; border-radius:2px;">
+        🔄 Wygeneruj plan
+      </button>
+    </div>
+    <div id="calendarContainer">
+      <div class="empty-state">
+        <span class="empty-state-icon">📅</span>
+        <div class="empty-state-text">Kliknij "Wygeneruj plan" aby stworzyć harmonogram na 4 tygodnie</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS PANEL -->
+  <div id="panel-tips" class="panel">
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px; margin-bottom:8px;">Strategie & Best Practices</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:28px;">Sprawdzone metody dla branży budowlanej/remontowej na norweskim rynku</div>
+    <div class="tips-grid" id="tipsGrid"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// STATE
+// ============================================
+let uploadedImages = [];
+let generatedContent = null;
+
+// ============================================
+// TABS
+// ============================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.closest('.tab').classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+  if (tab === 'tips') renderTips();
+}
+
+// ============================================
+// FILE UPLOAD
+// ============================================
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.add('dragover');
+}
+function handleDragLeave(e) {
+  document.getElementById('uploadZone').classList.remove('dragover');
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragover');
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  processFiles(files);
+}
+function handleFiles(e) {
+  const files = Array.from(e.target.files);
+  processFiles(files);
+}
+function processFiles(files) {
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedImages.push({ name: file.name, src: e.target.result, file });
+      renderPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPreviews() {
+  const grid = document.getElementById('previewGrid');
+  grid.innerHTML = uploadedImages.map((img, i) => `
+    <div class="preview-item">
+      <img src="${img.src}" alt="${img.name}">
+      <button class="preview-remove" onclick="removeImage(${i})">✕</button>
+    </div>
+  `).join('');
+}
+function removeImage(i) {
+  uploadedImages.splice(i, 1);
+  renderPreviews();
+}
+
+// ============================================
+// GENERATE CONTENT
+// ============================================
+async function generateContent() {
+  const btn = document.getElementById('generateBtn');
+  const loadingBar = document.getElementById('loadingBar');
+  const outputSection = document.getElementById('outputSection');
+
+  const projectType = document.getElementById('projectType');
+  const contentFormat = document.getElementById('contentFormat');
+  const location = document.getElementById('location').value;
+  const duration = document.getElementById('duration').value;
+  const projectDesc = document.getElementById('projectDesc').value;
+  const tone = document.getElementById('tone');
+  const cta = document.getElementById('cta');
+
+  const projectTypeText = projectType.options[projectType.selectedIndex].text;
+  const formatText = contentFormat.options[contentFormat.selectedIndex].text;
+  const toneText = tone.options[tone.selectedIndex].text;
+  const ctaText = cta.options[cta.selectedIndex].text;
+  const formatValue = contentFormat.value;
+
+  const imageCount = uploadedImages.length;
+
+  btn.disabled = true;
+  btn.textContent = '⏳ GENERERER...';
+  loadingBar.classList.add('active');
+  outputSection.style.display = 'none';
+
+  const prompt = `Du er en Instagram-ekspert for norske håndverksbedrifter. Lag profesjonelt innhold for MP Renovering Holding AS.
+
+PROSJEKTDETALJER:
+- Type: ${projectTypeText}
+- Format: ${formatText}
+- Sted: ${location || 'Norge'}
+- Varighet: ${duration || 'ikke oppgitt'}
+- Beskrivelse: ${projectDesc || 'Ingen tilleggsbeskrivelse'}
+- Tone: ${toneText}
+- CTA: ${ctaText}
+- Antall bilder lastet opp: ${imageCount}
+
+Generer følgende innhold på NORSK. Svar KUN i dette JSON-formatet, ingen annen tekst:
+
+{
+  "hook": "Første 3 sekunder hook for reel/story (maks 8 ord, visuell instruksjon)",
+  "caption": "Ferdig Instagram-caption (150-200 ord, med emojier, inkluder CTA)",
+  "reel_script": [
+    {"sekund": "0-3s", "handling": "...", "tekst_overlay": "..."},
+    {"sekund": "3-8s", "handling": "...", "tekst_overlay": "..."},
+    {"sekund": "8-15s", "handling": "...", "tekst_overlay": "..."},
+    {"sekund": "15-25s", "handling": "...", "tekst_overlay": "..."},
+    {"sekund": "25-30s", "handling": "...", "tekst_overlay": "..."}
+  ],
+  "carousel_slides": [
+    {"slide": 1, "type": "cover", "tittel": "...", "undertittel": "..."},
+    {"slide": 2, "type": "for", "tekst": "..."},
+    {"slide": 3, "type": "etter", "tekst": "..."},
+    {"slide": 4, "type": "detaljer", "punkter": ["...", "...", "..."]},
+    {"slide": 5, "type": "cta", "tekst": "..."}
+  ],
+  "story_sequence": [
+    {"story": 1, "type": "intro", "tekst": "...", "sticker": "..."},
+    {"story": 2, "type": "prosess", "tekst": "..."},
+    {"story": 3, "type": "resultat", "tekst": "..."},
+    {"story": 4, "type": "cta", "tekst": "...", "link_sticker": "..."}
+  ],
+  "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5", "#tag6", "#tag7", "#tag8", "#tag9", "#tag10", "#tag11", "#tag12", "#tag13", "#tag14", "#tag15"],
+  "beste_publiseringstidspunkt": "...",
+  "musikk_tips": "..."
+}`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": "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", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(i => i.text || "").join("");
+    const clean = text.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+    generatedContent = parsed;
+    renderOutput(parsed, formatValue);
+  } catch (err) {
+    console.error(err);
+    document.getElementById('outputGrid').innerHTML = `
+      <div class="output-card">
+        <div class="output-content" style="color:#ef4444;">❌ Błąd generowania. Sprawdź połączenie i spróbuj ponownie.</div>
+      </div>`;
+    outputSection.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '⚡ GENERER INNHOLD MED AI';
+  loadingBar.classList.remove('active');
+}
+
+// ============================================
+// RENDER OUTPUT
+// ============================================
+function renderOutput(data, format) {
+  const grid = document.getElementById('outputGrid');
+  const outputSection = document.getElementById('outputSection');
+  let html = '';
+
+  // HOOK
+  if (data.hook) {
+    html += renderCard('🎯 HOOK — Pierwsze 3 sekundy', `<strong>${data.hook}</strong>`, copyText(data.hook), 'hook-card');
+  }
+
+  // CAPTION
+  if (data.caption) {
+    html += renderCard('📝 INSTAGRAM CAPTION', escapeHtml(data.caption), copyText(data.caption), 'caption-card');
+  }
+
+  // REEL SCRIPT
+  if (data.reel_script && (format === 'reel' || format === 'all')) {
+    let scriptHtml = '<div class="script-steps">';
+    data.reel_script.forEach((s, i) => {
+      scriptHtml += `
+        <div class="script-step">
+          <div class="step-num">${i+1}</div>
+          <div class="step-content">
+            <div class="step-label">${s.sekund}</div>
+            <div class="step-text"><strong>${s.handling}</strong><br><span style="color:var(--orange2)">Tekst: ${s.tekst_overlay}</span></div>
+          </div>
+        </div>`;
+    });
+    scriptHtml += '</div>';
+    const scriptRaw = data.reel_script.map(s => `[${s.sekund}] ${s.handling} | Overlay: ${s.tekst_overlay}`).join('\n');
+    html += renderCardRaw('🎬 SKRYPT ROLKI', scriptHtml, copyText(scriptRaw));
+  }
+
+  // CAROUSEL
+  if (data.carousel_slides && (format === 'carousel' || format === 'all')) {
+    let carHtml = '';
+    data.carousel_slides.forEach(s => {
+      const content = s.tittel
+        ? `<strong>${s.tittel}</strong><br><span style="color:var(--muted)">${s.undertittel || ''}</span>`
+        : s.punkter
+        ? s.punkter.map(p => `• ${p}`).join('<br>')
+        : escapeHtml(s.tekst || '');
+      carHtml += `
+        <div style="display:flex; gap:12px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <div style="min-width:32px; height:32px; background:rgba(244,96,12,0.15); border:1px solid rgba(244,96,12,0.3); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:16px; color:var(--orange);">${s.slide}</div>
+          <div style="flex:1; font-size:13px; line-height:1.6; color:#c8c4be;">${content}</div>
+        </div>`;
+    });
+    html += renderCardRaw('🖼️ KARUZELA SLAJDÓW', carHtml, copyText(data.carousel_slides.map(s => `Slide ${s.slide}: ${s.tittel || s.tekst || (s.punkter||[]).join(', ')}`).join('\n')));
+  }
+
+  // STORIES
+  if (data.story_sequence && (format === 'story' || format === 'all')) {
+    let storHtml = '';
+    data.story_sequence.forEach(s => {
+      const icons = {intro:'🟧', prosess:'🎥', resultat:'✨', cta:'🔗'};
+      storHtml += `
+        <div style="display:flex; gap:12px; margin-bottom:12px; align-items:flex-start;">
+          <span style="font-size:20px;">${icons[s.type]||'📱'}</span>
+          <div>
+            <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--orange); margin-bottom:3px;">${s.type}</div>
+            <div style="font-size:13px; color:#c8c4be; line-height:1.6;">${escapeHtml(s.tekst)}${s.sticker ? `<br><span style="color:var(--muted)">Sticker: ${s.sticker}</span>` : ''}${s.link_sticker ? `<br><span style="color:var(--orange2)">🔗 ${s.link_sticker}</span>` : ''}</div>
+          </div>
+        </div>`;
+    });
+    html += renderCardRaw('📱 SEKWENCJA STORIES', storHtml, copyText(data.story_sequence.map(s => `[${s.type}] ${s.tekst}`).join('\n')));
+  }
+
+  // HASHTAGS
+  if (data.hashtags) {
+    const hashHtml = `<div class="hashtag-container">${data.hashtags.map(h => `<span class="hashtag-pill" onclick="copyHashtag(this)">${h}</span>`).join('')}</div>
+    <div style="margin-top:12px; font-size:12px; color:var(--muted);">Kliknij tag aby skopiować • Skopiuj wszystkie ↑</div>`;
+    html += renderCardRaw('# HASHTAGI (${data.hashtags.length})', hashHtml, copyText(data.hashtags.join(' ')));
+    // fix template literal in string
+    html = html.replace('# HASHTAGI (${data.hashtags.length})', `# HASHTAGI (${data.hashtags.length})`);
+  }
+
+  // TIPS
+  if (data.beste_publiseringstidspunkt || data.musikk_tips) {
+    let tipsHtml = '';
+    if (data.beste_publiseringstidspunkt) {
+      tipsHtml += `<div style="margin-bottom:10px;"><span style="color:var(--orange)">⏰ Najlepszy czas publikacji:</span><br>${escapeHtml(data.beste_publiseringstidspunkt)}</div>`;
+    }
+    if (data.musikk_tips) {
+      tipsHtml += `<div><span style="color:var(--orange)">🎵 Muzyka:</span><br>${escapeHtml(data.musikk_tips)}</div>`;
+    }
+    html += renderCardRaw('💡 DODATKOWE WSKAZÓWKI', tipsHtml, '');
+  }
+
+  grid.innerHTML = html;
+  outputSection.style.display = 'block';
+  outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderCard(type, content, copyFn, id) {
+  return `
+    <div class="output-card" id="${id||''}">
+      <div class="output-card-header">
+        <div class="output-card-type">${type}</div>
+        <button class="copy-btn" onclick="${copyFn}">Kopiuj</button>
+      </div>
+      <div class="output-content">${content}</div>
+    </div>`;
+}
+
+function renderCardRaw(type, htmlContent, copyFn) {
+  return `
+    <div class="output-card">
+      <div class="output-card-header">
+        <div class="output-card-type">${type}</div>
+        ${copyFn ? `<button class="copy-btn" onclick="${copyFn}">Kopiuj</button>` : ''}
+      </div>
+      <div class="output-content">${htmlContent}</div>
+    </div>`;
+}
+
+function copyText(text) {
+  return `copyToClipboard(${JSON.stringify(text)}, this)`;
+}
+
+function copyToClipboard(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    if (btn) {
+      btn.textContent = '✓ Skopiowano';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Kopiuj';
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+  });
+}
+
+function copyHashtag(el) {
+  navigator.clipboard.writeText(el.textContent);
+  const orig = el.style.background;
+  el.style.background = 'rgba(34,197,94,0.2)';
+  el.style.color = '#22c55e';
+  setTimeout(() => {
+    el.style.background = '';
+    el.style.color = '';
+  }, 1000);
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ============================================
+// CALENDAR
+// ============================================
+async function generateCalendar() {
+  const container = document.getElementById('calendarContainer');
+  container.innerHTML = '<div class="empty-state"><span class="empty-state-icon">⏳</span><div>Generuję plan...</div></div>';
+
+  const prompt = `Stwórz 4-tygodniowy plan publikacji na Instagram dla firmy remontowej MP Renovering w Norwegii. 
+Częstotliwość: 3-4 posty tygodniowo.
+Typy: Reel, Karuzela, Post, Story.
+Zwróć TYLKO JSON (bez markdown):
+{
+  "weeks": [
+    {
+      "week": 1,
+      "posts": [
+        {"day": "Mandag", "type": "reel", "tema": "...", "caption_hint": "..."},
+        {"day": "Onsdag", "type": "carousel", "tema": "...", "caption_hint": "..."},
+        {"day": "Fredag", "type": "post", "tema": "...", "caption_hint": "..."},
+        {"day": "Lørdag", "type": "story", "tema": "...", "caption_hint": "..."}
+      ]
+    }
+  ]
+}
+Podaj dla każdego tygodnia różne tematy związane z: bad, kjøkken, stue, nybygg, håndverkstips itd.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": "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", "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content.map(i => i.text || "").join("");
+    const clean = text.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+    renderCalendar(parsed);
+  } catch(err) {
+    container.innerHTML = '<div class="empty-state"><span style="color:#ef4444">❌ Błąd — spróbuj ponownie</span></div>';
+  }
+}
+
+function renderCalendar(data) {
+  const typeColors = { reel: 'reel', carousel: 'carousel', post: 'post', story: 'story' };
+  const typeLabels = { reel: '🎬 Reel', carousel: '🖼️ Karuzela', post: '📷 Post', story: '📱 Story' };
+
+  let html = '';
+  data.weeks.forEach(week => {
+    html += `<div style="margin-bottom:32px;">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:2px; color:var(--orange); margin-bottom:16px;">Uke ${week.week}</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px;">`;
+    week.posts.forEach(post => {
+      html += `
+        <div class="output-card" style="border-left-color:${post.type==='reel'?'var(--orange)':post.type==='carousel'?'var(--gold)':post.type==='story'?'#8b5cf6':'var(--success)'}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px;">${post.day}</span>
+            <span class="cal-post-badge ${typeColors[post.type]||'post'}">${typeLabels[post.type]||post.type}</span>
+          </div>
+          <div style="font-weight:600; font-size:14px; margin-bottom:6px;">${post.tema}</div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.5;">${post.caption_hint}</div>
+        </div>`;
+    });
+    html += '</div></div>';
+  });
+  document.getElementById('calendarContainer').innerHTML = html;
+}
+
+// ============================================
+// TIPS
+// ============================================
+function renderTips() {
+  const tips = [
+    { icon: '🎬', title: 'Reel Hook — 3 sekundy', text: 'Pierwsze 3 sekundy decydują o wszystkim. Zacznij od "transformacji" — pokaż gotowy efekt, potem cofnij się do stanu "przed". Algorytm nagradza zatrzymanie scrollowania.' },
+    { icon: '📐', title: 'Format 9:16', text: 'Wszystkie rolki i stories w formacie 9:16 (pionowy). Zdjęcia do postów: 1:1 lub 4:5. Karuzele: 1:1 dla spójnego wyglądu w feedzie.' },
+    { icon: '⏰', title: 'Najlepsze godziny publikacji', text: 'Norwegia: Wtorek-Czwartek 18:00-20:00 to szczyt aktywności. Środa rano (07:30-09:00) też działa. Unikaj piątku po 20:00 i weekendów rano.' },
+    { icon: '🎵', title: 'Muzyka w rolkach', text: 'Używaj trending audio z zakładki "Reels" w Instagram. Muzyka bez słów + dźwięk z budowy (wiertarka, piła) w tle = autentyczność. CapCut ma bibliotekę bez praw autorskich.' },
+    { icon: '#️⃣', title: 'Strategia hashtagów', text: 'Mix: 5 dużych (#renovering, #oppussing), 5 średnich (#baderomsrenovering, #oslo), 5 niszowych (#norskbad, #baderomsinspo). Max 15 hashtagów — więcej nie pomaga.' },
+    { icon: '👷', title: 'Pokaż twarz / ekipę', text: 'Posty z ludźmi mają 38% więcej zasięgu. Nagraj 10-sekundowy clip ekipy przy pracy każdego ranka. Autentyczność buduje zaufanie w branży remontowej.' },
+    { icon: '🔄', title: 'Sekwencja Przed/Po', text: 'Najskuteczniejszy format dla remontu. W rolce: pokaż "etter" na początku, potem "før", potem ponownie "etter" z detalami. Karuzela: slide 1 = po, slide 2 = przed, slide 3-5 = detale.' },
+    { icon: '📱', title: 'Stories codziennie', text: 'Stories powinny być CODZIENNIE — nawet 1 zdjęcie z budowy. Utrzymują Cię "na górze" obserwujących. Używaj ankiet ("Który projekt podoba Ci się bardziej?") dla zaangażowania.' },
+    { icon: '💬', title: 'Caption — struktura', text: 'Linia 1: Hook (pytanie lub zaskakujące stwierdzenie). Linia 2-5: Historia projektu. Linia 6: CTA. Używaj spacji i emojis jako wizualnych przerw. Norweskie słowa kluczowe naturalnie w tekście.' },
+    { icon: '📊', title: 'Analityka — co śledzić', text: 'Najważniejsze: Reach (zasięg), Saves (zapisania) i Shares (udostępnienia). Saves = treść wartościowa. Shares = treść wirusowa. Likes są najmniej ważne dla algorytmu.' },
+    { icon: '🏆', title: 'Competitor Research', text: 'Śledź: @smarte_hjem, @renoveringsraseriet, @norsk_boliginnredning. Nie kopiuj — szukaj formatu który robi dobrze i zrób lepiej z własnym projektem.' },
+    { icon: '🔁', title: 'Repurposing — 1 projekt = 8 postów', text: '1 projekt remontowy = Reel z montażem + 3 Stories z procesu + Karuzela przed/po + Post z detalem + Story z pytaniem (ankieta) + Post "za kulisami" ekipy. Nigdy nie marnuj projektu.' }
+  ];
+
+  document.getElementById('tipsGrid').innerHTML = tips.map(t => `
+    <div class="tip-card">
+      <span class="tip-card-icon">${t.icon}</span>
+      <div class="tip-card-title">${t.title}</div>
+      <div class="tip-card-text">${t.text}</div>
+    </div>
+  `).join('');
+}
+</script>
+
+</body>
+</html>
